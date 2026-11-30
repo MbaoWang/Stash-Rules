@@ -6,6 +6,7 @@ Stash 覆寫合集。每個覆寫都可以單獨安裝、單獨開關。
 |---|---|---|
 | [`dns-leak-protection.stoverride`](#dns-防洩漏) | DNS 分流，國外 DNS 跟著節點走 | 安裝時自己填（Stash 3.7+） |
 | [`AdBlock.stoverride`](#去廣告) | 攔截開屏廣告與 App 內廣告 SDK | 不需要（Stash 3.7+） |
+| [`Xiaohongshu-AdBlock.stoverride`](#小紅書去廣告--去浮水印) | 小紅書開屏／資訊流廣告與直播過濾、去浮水印 | 不需要（Stash 3.7+） |
 
 ## DNS 防洩漏
 
@@ -119,3 +120,40 @@ https://raw.githubusercontent.com/MbaoWang/Stash-Rules/main/AdBlock.stoverride
 | 秋風 AWAvenue | 專攻 App 內廣告 SDK |
 
 所有 IP 規則都有加 `no-resolve`，不會讓 Stash 在本地解析網域，也就不會造成 DNS 洩漏。
+
+## 小紅書去廣告 + 去浮水印
+
+攔截小紅書開屏廣告、首頁與滑動影片流中的直播／贊助／帶貨卡片、筆記內頁推廣小部件，並支援圖片、影片、實況照片（Live Photo）與評論區去浮水印及解除保存限制。同時覆蓋 `xiaohongshu.com` 與海外網域 `rnote.com`，並自動阻擋兩者的 QUIC（HTTP/3）確保 MitM 生效。
+
+### 安裝
+
+一鍵安裝（iPhone / iPad 上用 Safari 打開）：
+
+```
+stash://install-override?url=https%3A%2F%2Fraw.githubusercontent.com%2FMbaoWang%2FStash-Rules%2Fmain%2FXiaohongshu-AdBlock.stoverride
+```
+
+手動安裝：Stash → 首頁 →「覆寫」→ 右上角「＋」→「從 URL 安裝」，貼上：
+
+```
+https://raw.githubusercontent.com/MbaoWang/Stash-Rules/main/Xiaohongshu-AdBlock.stoverride
+```
+
+### 設定選項
+
+需要 **Stash 3.7 以上**。安裝時或之後在覆寫列表裡可個別開關：
+
+| 選項 | 預設 | 說明 |
+|---|---|---|
+| **攔截開屏廣告** | 開啟 | 移除開屏廣告與系統推廣設定 |
+| **過濾資訊流直播** | 開啟 | 移除首頁推薦與滑動影片流中的直播卡片 |
+| **過濾資訊流贊助與帶貨廣告** | 開啟 | 移除贊助推廣、帶貨圖標卡與商品推薦 |
+| **清理筆記內頁推廣小部件** | 開啟 | 移除筆記詳情頁的合作品牌、活動與推廣小部件 |
+| **去浮水印與解除保存限制** | 開啟 | 圖片、影片、實況照片與評論區實況圖／影片去浮水印，解除保存與複製限制 |
+
+### 注意事項
+
+- **必須開啟 MitM 並信任 CA 憑證**：否則無法改寫小紅書 API 回應。
+- **首次啟用後請徹底關閉小紅書重開**：開屏廣告會被快取在本機，如仍有舊開屏請在小紅書內清除快取或重新安裝。
+- **與 DNS 防洩漏相容**：本覆寫不含任何無 `no-resolve` 的 IP 規則，可與 [`dns-leak-protection.stoverride`](#dns-防洩漏) 同時開啟。
+
